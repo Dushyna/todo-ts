@@ -1,32 +1,22 @@
-import { useState } from 'react'
 import './App.css'
 import Task from "./components/Task.tsx";
+import {useDispatch, useSelector} from "react-redux";
+import {addTask} from "./actions/taskAction.ts";
+import type {RootState} from "./configStore/store.ts"
+
 
 function App() {
-    const [tasks, setTasks] = useState<string[]>([]);
-    const deleteTasks = (index:number) => {
-        const tasksCopy = [...tasks];
-        tasksCopy.splice(index, 1);
-        setTasks(tasksCopy);
-    }
-    const addTask = () => {
-        setTasks([...tasks, 'New task']);
-    }
-    const editTask = (index:number, value:string) => {
-        const tasksCopy = [...tasks];
-        tasksCopy[index] = value;
-        setTasks(tasksCopy);
-    }
+    const tasks: string[] = useSelector((state: RootState) => state.tasks);
+    const dispatch = useDispatch();
+
 
     return (
         <div className={'field'}>
-            <button className={'btn new'} onClick={addTask}>Add Task</button>
-            {tasks.map((task, i) => (
+            <button className={'btn new'} onClick={() => dispatch(addTask())}>Add Task</button>
+            {tasks.map((task: string, i: number) => (
                 <Task
                     key={i + 1}
                     position={i}
-                    remove={deleteTasks}
-                    edit={editTask}
                 >{task}</Task>))}
         </div>
     )

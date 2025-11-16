@@ -1,43 +1,43 @@
-import {useRef,useState} from "react";
+import {useRef, useState} from "react";
+import {useDispatch} from "react-redux";
+import {deleteTask, editTask} from "../actions/taskAction.ts";
 
 interface Props {
     children: string,
     position: number,
-    remove: (index: number) => void,
-    edit:(index: number,value:string) => void
 }
-const Task = ({children, position, remove, edit}:Props) => {
+
+const Task = ({children, position}: Props) => {
     const [isEditing, setIsEditing] = useState(false);
     const textId = useRef<HTMLTextAreaElement>(null);
-    const handleClickEdit = () => {
-        setIsEditing(true);
-    }
+    const dispatch = useDispatch();
 
-    const handleClickRemove = ()  => {
-        remove(position);
-    }
-
-    const handleClickSave = () => {
-        edit(position, textId.current!.value);
-        setIsEditing(false);
-    }
 
     if (isEditing) {
         return (
             <div className={'box'}>
-            <textarea ref={textId} defaultValue={children}></textarea>
-            <button onClick={handleClickSave} className={'btn success'}>Save</button>
+                <textarea ref={textId} defaultValue={children}></textarea>
+                <button onClick={() => {
+                    dispatch(editTask(position, textId.current!.value));
+                    setIsEditing(false)
+                }}
+                        className={'btn success'}>Save
+                </button>
             </div>
-    )
+        )
     } else {
         return (
             <div className={'box'}>
                 <div>{children}</div>
-                <button onClick={handleClickEdit} className={'btn light'}>Edit</button>
-            <button onClick={handleClickRemove} className={'btn red'}>Remove</button>
+                <button onClick={() => setIsEditing(true)} className={'btn light'}>Edit</button>
+                <button onClick={() => {
+                    dispatch(deleteTask(position));
+                }} className={'btn red'}>Remove
+                </button>
             </div>
-    )
+        )
     }
 }
+
 
 export default Task;
